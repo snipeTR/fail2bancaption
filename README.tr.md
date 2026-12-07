@@ -30,7 +30,15 @@ uzar. Seçtiğiniz operatörlerin IP blokları muaf tutulduğu için kendinizi
 kilitlemezsiniz. İsterseniz SSH yalnızca IPv4 üzerinden çalışacak şekilde
 ayarlanabilir.
 
-Betik dosyası: `ssh-guard-kur.sh`. Arayüz dili Türkçedir.
+Aynı betiğin iki sürümü var. Aralarındaki tek fark arayüz dili:
+
+| Dosya | Arayüz dili |
+|---|---|
+| **`ssh-guard-kur.sh`** | Türkçe |
+| `ssh-guard.sh` | İngilizce |
+
+İkisi de aynı ayar dosyalarını yazar. Biriyle kurduğunuzu diğeriyle
+kaldırabilirsiniz.
 
 ## İçindekiler
 
@@ -98,7 +106,10 @@ sudo bash ssh-guard-kur.sh -y --preset=sert --groups=ttnet,turkcell
 |---|---|---|---|---|---|
 | **`sert`** (**varsayılan**) | 4 | 1 saat | 1 hafta | ~99 ay (~8,3 yıl) | `aggressive` |
 | `yumusak` | 5 | 15 dakika | 1 saat | 7 gün | `normal` |
-| `ozel` | sizin değeriniz | sizin değeriniz | sizin değeriniz | sizin değeriniz | sizin seçiminiz |
+| özel | sizin değeriniz | sizin değeriniz | sizin değeriniz | sizin değeriniz | sizin seçiminiz |
+
+İki betik de hem Türkçe (`sert`, `yumusak`) hem İngilizce (`strict`, `soft`)
+adları kabul eder.
 
 - **`aggressive` mod:** Yanlış şifrelerin yanında yarıda kesilen bağlantıları
   ve geçersiz el sıkışmalarını da hata sayar. Botlar daha hızlı yakalanır.
@@ -245,7 +256,7 @@ hazır setin değerlerinin yerine geçer.
 | `/etc/ssh/sshd_config.d/00-ssh-guard-ipv4.conf` | SSH yalnızca IPv4 seçilirse, `sshd_config`'te bu klasör için `Include` satırı varsa. |
 | `/etc/ssh/sshd_config` (en üstteki 2 satır) | SSH yalnızca IPv4 seçilirse, böyle bir `Include` satırı yoksa. |
 | `/etc/systemd/system/ssh.socket.d/zz-ssh-guard-ipv4.conf` | SSH yalnızca IPv4 seçilirse ve sistem socket activation kullanıyorsa. |
-| `/var/log/ssh-guard-kur.log` | Her çalıştırmanın günlüğü. |
+| `/var/log/ssh-guard-kur.log` | Her çalıştırmanın günlüğü (İngilizce sürümde `ssh-guard.log`). |
 | `/var/backups/ssh-guard/<zaman>/` | Yukarıdaki dosyaların yedekleri. |
 
 Jail dosyası en son okunur. Bu yüzden içindeki `[sshd]` ayarları,
@@ -324,7 +335,6 @@ edilmedi; en baştaki uyarıya bakın.
 ## Bilinen sınırlamalar
 
 - **Test edilmedi.** En baştaki uyarıya bakın.
-- **Arayüz yalnızca Türkçe.**
 - **Operatör verileri hatalı olabilir.**
   [Operatör muafiyeti](#operatör-muafiyeti) bölümündeki uyarıya bakın.
 - **Hazır listeler yalnızca IPv4 içerir.** IPv6 için `--asn` ya da `--ignore`
@@ -338,7 +348,7 @@ edilmedi; en baştaki uyarıya bakın.
   `/var/log/fail2ban.log` dosyasını okur. Bu dosya döndürüldüğünde
   (logrotate) eski yasaklar unutulabilir.
 - **Yalnızca SSH jail'i** yapılandırılır.
-- `/var/log/ssh-guard-kur.log` için **logrotate kaydı oluşturulmaz.** Dosya her
+- Betiğin günlük dosyası için **logrotate kaydı oluşturulmaz.** Dosya her
   çalıştırmada yalnızca birkaç KB büyür.
 
 ## Operatör listelerini düzenleme
@@ -356,6 +366,8 @@ A_LABEL[superonline]="Turkcell Superonline (sabit hat)"; A_ASN[superonline]=3498
 
 Yeni bir grup eklemek için `GROUP_ORDER`'a (ya da `ASN_ORDER`'a) bir kimlik
 ekleyin, ardından etiketini ve bloklarını (ya da AS numarasını) tanımlayın.
+İki sürümü de kullanıyorsanız aynı değişikliği `ssh-guard.sh` dosyasında da
+yapın.
 
 ## Lisans
 

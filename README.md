@@ -25,7 +25,15 @@ An interactive installer that sets up **fail2ban** to protect **SSH** against
 brute-force attacks, with escalating bans, ISP whitelists so you don't lock
 yourself out, and an optional IPv4-only SSH mode.
 
-The script file is `ssh-guard-kur.sh`. **Its user interface is in Turkish.**
+There are two versions of the same script. Only the UI language differs:
+
+| File | UI language |
+|---|---|
+| **`ssh-guard.sh`** | English |
+| `ssh-guard-kur.sh` | Turkish |
+
+They write the same config files, so either one can uninstall what the other
+installed.
 
 ## Contents
 
@@ -65,31 +73,34 @@ The script file is `ssh-guard-kur.sh`. **Its user interface is in Turkish.**
 
 ```bash
 # 1. Download
-curl -fsSLO https://raw.githubusercontent.com/snipeTR/fail2bancaption/main/ssh-guard-kur.sh
+curl -fsSLO https://raw.githubusercontent.com/snipeTR/fail2bancaption/main/ssh-guard.sh
 
 # 2. Read it
-less ssh-guard-kur.sh
+less ssh-guard.sh
 
 # 3. Dry run: shows detected system, summary and the exact config files. Changes nothing.
-sudo bash ssh-guard-kur.sh --dry-run
+sudo bash ssh-guard.sh --dry-run
 
 # 4. Install (interactive wizard)
-sudo bash ssh-guard-kur.sh
+sudo bash ssh-guard.sh
 ```
 
 Non-interactive example:
 
 ```bash
-sudo bash ssh-guard-kur.sh -y --preset=sert --groups=ttnet,turkcell
+sudo bash ssh-guard.sh -y --preset=strict --groups=ttnet,turkcell
 ```
 
 ## Ban rule presets
 
 | Preset | Failed attempts | Counted within | First ban | Repeat offender | sshd filter mode |
 |---|---|---|---|---|---|
-| **`sert`** (strict, **default**) | 4 | 1 hour | 1 week | ~99 months (~8.3 years) | `aggressive` |
-| `yumusak` (soft) | 5 | 15 minutes | 1 hour | 7 days | `normal` |
-| `ozel` (custom) | your values | your values | your values | your values | your choice |
+| **`strict`** (**default**) | 4 | 1 hour | 1 week | ~99 months (~8.3 years) | `aggressive` |
+| `soft` | 5 | 15 minutes | 1 hour | 7 days | `normal` |
+| custom | your values | your values | your values | your values | your choice |
+
+Both scripts accept the English names (`strict`, `soft`) and the Turkish
+names (`sert`, `yumusak`).
 
 - **`aggressive` mode** also counts aborted connections and invalid handshakes,
   not only wrong passwords, so bots are caught faster.
@@ -200,7 +211,7 @@ The script uses `whiptail` if available, then `dialog`, otherwise plain text.
 | `--dry-run` | Detect and show everything, including the exact config files. Changes nothing. |
 | `--uninstall` | Remove everything the script added. The fail2ban package stays installed. |
 | `-y`, `--yes` | Install without questions, using defaults plus the given options. |
-| `--preset=sert\|yumusak` | Choose a rule preset (default: `sert`). |
+| `--preset=strict\|soft` | Choose a rule preset (default: `strict`). |
 | `--maxretry=N` | Failed attempts before a ban. |
 | `--findtime=TIME` | Time window in which attempts are counted. |
 | `--bantime=TIME` | First ban length. |
@@ -229,7 +240,7 @@ preset.
 | `/etc/ssh/sshd_config.d/00-ssh-guard-ipv4.conf` | IPv4-only SSH, if `sshd_config` has an `Include` for that directory. |
 | `/etc/ssh/sshd_config` (2 lines at the top) | IPv4-only SSH, if there is no such `Include`. |
 | `/etc/systemd/system/ssh.socket.d/zz-ssh-guard-ipv4.conf` | IPv4-only SSH with socket activation. |
-| `/var/log/ssh-guard-kur.log` | Log of every run. |
+| `/var/log/ssh-guard.log` | Log of every run (`ssh-guard-kur.log` for the Turkish version). |
 | `/var/backups/ssh-guard/<timestamp>/` | Backups of the files above. |
 
 The jail file is loaded last, so its `[sshd]` settings override any `[sshd]`
@@ -258,7 +269,7 @@ section in your `jail.local`. Your `jail.local` itself is not modified.
 ## Uninstall
 
 ```bash
-sudo bash ssh-guard-kur.sh --uninstall
+sudo bash ssh-guard.sh --uninstall
 ```
 
 This removes the script's fail2ban and SSH files and reloads the services. It
@@ -302,7 +313,6 @@ see the warning at the top.
 ## Known limitations
 
 - **Untested.** See the warning at the top.
-- **The UI is Turkish only.**
 - **ISP data may be inaccurate.** See the caution under
   [ISP whitelist](#isp-whitelist).
 - **The built-in lists are IPv4 only.** Use `--asn` or `--ignore` for IPv6.
@@ -314,24 +324,25 @@ see the warning at the top.
 - **fail2ban older than 0.11:** the `recidive` fallback reads
   `/var/log/fail2ban.log`, so log rotation can make it forget older bans.
 - **Only the SSH jail** is configured.
-- **No `logrotate` entry** is created for `/var/log/ssh-guard-kur.log`. It only
-  grows by a few KB per run.
+- **No `logrotate` entry** is created for the script's log file. It only grows
+  by a few KB per run.
 
 ## Editing the ISP lists
 
-The lists are near the top of `ssh-guard-kur.sh`:
+The lists are near the top of `ssh-guard.sh`:
 
 ```bash
 GROUP_ORDER=(ttnet turkcell vodafone ttmobil)
-G_LABEL[ttnet]="Türk Telekom / TTNET (sabit hat)"
+G_LABEL[ttnet]="Türk Telekom / TTNET (fixed line)"
 G_CIDRS[ttnet]="78.160.0.0/11 81.212.0.0/14 ..."
 
 ASN_ORDER=(superonline turknet vodafonenet)
-A_LABEL[superonline]="Turkcell Superonline (sabit hat)"; A_ASN[superonline]=34984
+A_LABEL[superonline]="Turkcell Superonline (fixed line)"; A_ASN[superonline]=34984
 ```
 
 To add a group, add an ID to `GROUP_ORDER` (or `ASN_ORDER`) and define its
-label and blocks (or AS number).
+label and blocks (or AS number). If you use both versions, make the same
+change in `ssh-guard-kur.sh` too.
 
 ## License
 

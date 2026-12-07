@@ -47,6 +47,8 @@ SSHD_MAIN="/etc/ssh/sshd_config"
 # sshd'de ilk okunan değer geçerlidir → drop-in adı "00-" ile başlar ki diğerlerinden önce okunsun
 SSHD_DROPIN="/etc/ssh/sshd_config.d/00-ssh-guard-ipv4.conf"
 SSHD_MARK="# ssh-guard: SSH yalnizca IPv4 (kaldirmak icin: ssh-guard-kur.sh --uninstall)"
+# İngilizce sürümün (ssh-guard.sh) yazdığı işaret; kaldırmada o da tanınır
+SSHD_MARK_ALT="# ssh-guard: SSH IPv4 only (to remove: ssh-guard.sh --uninstall)"
 SOCKET_DROPIN_NAME="zz-ssh-guard-ipv4.conf"
 LOG_FILE="/var/log/ssh-guard-kur.log"
 BACKUP_ROOT="/var/backups/ssh-guard"
@@ -95,15 +97,16 @@ A_LABEL[vodafonenet]="Vodafone Net (sabit hat)";          A_ASN[vodafonenet]=159
 PRESET_SERT=(     4        1h       1w      99mo   aggressive )
 PRESET_YUMUSAK=(  5        15m      1h      7d     normal     )
 
-apply_preset() {
+apply_preset() {   # İngilizce adları da kabul eder: strict / soft
   local -a p
+  local id
   case $1 in
-    sert)    p=("${PRESET_SERT[@]}") ;;
-    yumusak) p=("${PRESET_YUMUSAK[@]}") ;;
-    *)       return 1 ;;
+    sert|strict)  p=("${PRESET_SERT[@]}");    id=sert ;;
+    yumusak|soft) p=("${PRESET_YUMUSAK[@]}"); id=yumusak ;;
+    *)            return 1 ;;
   esac
   MAXRETRY=${p[0]}; FINDTIME=${p[1]}; BANTIME=${p[2]}; REPEAT=${p[3]}; SSH_MODE=${p[4]}
-  PRESET=$1
+  PRESET=$id
 }
 
 preset_desc() {
@@ -1766,7 +1769,8 @@ show_dry_run() {
 # =============================================================================
 remove_marked_lines() {   # ana sshd_config'ten betiğin eklediği 2 satırı çıkarır
   local tmp="$SSHD_MAIN.ssh-guard.tmp"
-  awk -v m="$SSHD_MARK" 'skip { skip = 0; next } $0 == m { skip = 1; next } { print }' "$SSHD_MAIN" >"$tmp" \
+  awk -v m1="$SSHD_MARK" -v m2="$SSHD_MARK_ALT" \
+      'skip { skip = 0; next } $0 == m1 || $0 == m2 { skip = 1; next } { print }' "$SSHD_MAIN" >"$tmp" \
     && cat "$tmp" >"$SSHD_MAIN"
   rm -f "$tmp"
 }
@@ -1781,7 +1785,7 @@ do_uninstall() {
   local f sd="" has_mark=0 ssh_changed=0
   [ -n "$SSH_SOCKET" ] && sd=$(socket_dropin_path)
   for f in "$JAIL_FILE" "$F2B_FILE" "$SSHD_DROPIN" $sd; do [ -f "$f" ] && files+=("$f"); done
-  grep -qsxF "$SSHD_MARK" "$SSHD_MAIN" && has_mark=1
+  grep -qsxF -e "$SSHD_MARK" -e "$SSHD_MARK_ALT" "$SSHD_MAIN" && has_mark=1
   if (( ${#files[@]} == 0 && ! has_mark )); then
     ui_msg "Kaldırma" "SSH Guard bu sunucuda bulunamadı. Yapılacak bir şey yok."
     return 0
