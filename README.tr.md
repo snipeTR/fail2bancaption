@@ -371,4 +371,12 @@ yapın.
 
 ## Lisans
 
-Henüz bir lisans seçilmedi.
+Copyright (C) 2026 snipeTR
+
+Bu proje **GNU Affero Genel Kamu Lisansı v3.0 veya sonrası**
+(AGPL-3.0-or-later) ile lisanslanmıştır. Ayrıntılar için [LICENSE](LICENSE).
+
+Kısaca: Kullanabilir, değiştirebilir ve paylaşabilirsiniz. Dağıtırsanız ya da
+değiştirilmiş bir sürümü başkalarının ağ üzerinden kullanmasına açarsanız,
+kaynak kodunuzu aynı lisansla paylaşmanız gerekir. Bağlayıcı olan, İngilizce
+lisans metnidir.

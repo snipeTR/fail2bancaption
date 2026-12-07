@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 snipeTR
 # =============================================================================
 #  ssh-guard.sh  —  fail2ban SSH protection setup wizard  (v1.2.0, English UI)
 # =============================================================================

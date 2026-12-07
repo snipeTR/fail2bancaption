@@ -346,4 +346,11 @@ change in `ssh-guard-kur.sh` too.
 
 ## License
 
-No license has been chosen yet.
+Copyright (C) 2026 snipeTR
+
+This project is licensed under the **GNU Affero General Public License v3.0
+or later** (AGPL-3.0-or-later). See [LICENSE](LICENSE).
+
+In short: you may use, modify and share it. If you distribute it, or let
+others use a modified version over a network, you must make your source
+code available under the same license.
